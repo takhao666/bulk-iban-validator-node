@@ -49,7 +49,8 @@ function validateLine(buf, start, end) {
     if (c <= 57) mod = (mod * 10 + (c - 48)) % 97;
     else mod = (mod * 100 + (c - 55)) % 97;
   }
-  return cc + (mod === 1 ? " VALID" : " INVALID");
+  const verdict = mod === 1 ? " VALID" : " INVALID"; // ISO 13616: rearranged value is 1 mod 97
+  return cc + verdict;
 }
 
 let buf;
