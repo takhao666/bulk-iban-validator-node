@@ -6,6 +6,11 @@ import * as fs from "node:fs";
 // /^[A-Z]{2}\d{2}[A-Z0-9]+$/ and rearranged value === 1 (mod 97).
 
 const codes = new Uint8Array(34); // compacted chars of the current line (first 34)
+const ccCache = new Array(26 * 26); // "AA".."ZZ", built lazily
+function ccString(c0, c1) {
+  const k = (c0 - 65) * 26 + (c1 - 65);
+  return ccCache[k] || (ccCache[k] = String.fromCharCode(c0, c1));
+}
 
 function validateLine(buf, start, end) {
   let n = 0; // compacted length
@@ -30,7 +35,7 @@ function validateLine(buf, start, end) {
   const c1 = n > 1 ? codes[1] : 0;
   const ccOk = c0 >= 65 && c0 <= 90 && c1 >= 65 && c1 <= 90;
   if (!ccOk) return "XX INVALID";
-  const cc = String.fromCharCode(c0, c1);
+  const cc = ccString(c0, c1);
   if (bad || n < 15 || n > 34) return cc + " INVALID";
   // mod-97 over codes[4..n) followed by codes[0..4); letters count as 10..35.
   let mod = 0;
